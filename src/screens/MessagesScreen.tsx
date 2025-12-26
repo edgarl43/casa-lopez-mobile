@@ -1,209 +1,229 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   FlatList,
   TouchableOpacity,
+  Image,
+  StyleSheet,
+  SafeAreaView,
+  StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { COLORS, SPACING } from '../constants/colors';
 
-const MESSAGES = [
+// ═══════════════════════════════════════════════════════════════════════
+// TYPES
+// ═══════════════════════════════════════════════════════════════════════
+
+interface Conversation {
+  id: string;
+  name: string;
+  avatar: string;
+  lastMessage: string;
+  time: string;
+  unread: boolean;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// MOCK DATA
+// ═══════════════════════════════════════════════════════════════════════
+
+const CONVERSATIONS: Conversation[] = [
   {
     id: '1',
-    name: 'Casa Lopez Team',
-    message: 'Hi! Thanks for your interest in 1234 Ocean View Dr. Would you like to schedule a tour?',
-    time: '2h ago',
+    name: 'Sarah Mitchell',
+    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200',
+    lastMessage: 'I have a few properties in Beverly Hills that match your criteria...',
+    time: '2:30 PM',
     unread: true,
-    avatar: 'CL',
   },
   {
     id: '2',
-    name: 'Sarah Johnson',
-    message: 'I found some great properties that match your criteria. Let me know when you\'re free to chat!',
-    time: '1d ago',
+    name: 'Michael Chen',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200',
+    lastMessage: 'The viewing for 456 Palm Drive is confirmed for Saturday at 10 AM.',
+    time: 'Yesterday',
     unread: false,
-    avatar: 'SJ',
+  },
+  {
+    id: '3',
+    name: 'Emily Rodriguez',
+    avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200',
+    lastMessage: 'Thank you for your interest in the Malibu property. Let me know if you have any questions.',
+    time: 'Mon',
+    unread: false,
   },
 ];
 
-export default function MessagesScreen({ navigation }: any) {
-  const renderMessage = ({ item }: any) => (
-    <TouchableOpacity style={styles.messageCard}>
-      <View style={[styles.avatar, item.unread && styles.avatarUnread]}>
-        <Text style={styles.avatarText}>{item.avatar}</Text>
-      </View>
-      <View style={styles.messageContent}>
-        <View style={styles.messageHeader}>
-          <Text style={[styles.messageName, item.unread && styles.unreadText]}>
-            {item.name}
-          </Text>
-          <Text style={styles.messageTime}>{item.time}</Text>
-        </View>
-        <Text
-          style={[styles.messageText, item.unread && styles.unreadText]}
-          numberOfLines={2}
-        >
-          {item.message}
+// ═══════════════════════════════════════════════════════════════════════
+// CONVERSATION CARD COMPONENT
+// ═══════════════════════════════════════════════════════════════════════
+
+const ConversationCard = ({ conversation }: { conversation: Conversation }) => (
+  <TouchableOpacity style={styles.conversationCard} activeOpacity={0.95}>
+    <Image source={{ uri: conversation.avatar }} style={styles.avatar} />
+    
+    <View style={styles.conversationContent}>
+      <View style={styles.conversationHeader}>
+        <Text style={[styles.name, conversation.unread && styles.nameUnread]}>
+          {conversation.name}
         </Text>
+        <Text style={styles.time}>{conversation.time}</Text>
       </View>
-      {item.unread && <View style={styles.unreadDot} />}
-    </TouchableOpacity>
-  );
+      <Text style={styles.lastMessage} numberOfLines={2}>
+        {conversation.lastMessage}
+      </Text>
+    </View>
+    
+    {conversation.unread && <View style={styles.unreadDot} />}
+  </TouchableOpacity>
+);
 
-  if (MESSAGES.length === 0) {
-    return (
-      <View style={styles.emptyContainer}>
-        <View style={styles.emptyIcon}>
-          <Ionicons name="chatbubbles-outline" size={64} color="#ccc" />
-        </View>
-        <Text style={styles.emptyTitle}>No messages yet</Text>
-        <Text style={styles.emptySubtitle}>
-          When you contact an agent or schedule a tour, your conversations will appear here
-        </Text>
-        <TouchableOpacity
-          style={styles.browseButton}
-          onPress={() => navigation.navigate('Search')}
-        >
-          <Text style={styles.browseButtonText}>Find Homes</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
+// ═══════════════════════════════════════════════════════════════════════
+// MAIN COMPONENT
+// ═══════════════════════════════════════════════════════════════════════
 
-  return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Messages</Text>
-      </View>
+export default function MessagesScreen() {
+  const [conversations] = useState<Conversation[]>(CONVERSATIONS);
 
-      <FlatList
-        data={MESSAGES}
-        renderItem={renderMessage}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContainer}
-        showsVerticalScrollIndicator={false}
-      />
+  const renderEmpty = () => (
+    <View style={styles.emptyContainer}>
+      <Ionicons name="chatbubble-outline" size={64} color={COLORS.LIGHT_GRAY} />
+      <Text style={styles.emptyTitle}>No messages</Text>
+      <Text style={styles.emptySubtitle}>
+        Start a conversation with an agent
+      </Text>
     </View>
   );
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.WARM_CREAM} />
+      
+      {/* ═══════════════════════════════════════════════════════════════ */}
+      {/* HEADER */}
+      {/* ═══════════════════════════════════════════════════════════════ */}
+      <View style={styles.header}>
+        <Text style={styles.screenTitle}>Messages</Text>
+      </View>
+
+      {/* ═══════════════════════════════════════════════════════════════ */}
+      {/* CONVERSATION LIST */}
+      {/* ═══════════════════════════════════════════════════════════════ */}
+      <FlatList
+        data={conversations}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <ConversationCard conversation={item} />}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={renderEmpty}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+      />
+
+      {/* NO TAB BAR - Handled by App.tsx navigation */}
+    </SafeAreaView>
+  );
 }
+
+// ═══════════════════════════════════════════════════════════════════════
+// STYLES
+// ═══════════════════════════════════════════════════════════════════════
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.WARM_CREAM,
   },
+
+  // Header
   header: {
-    paddingTop: 60,
-    paddingHorizontal: 20,
-    paddingBottom: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    paddingTop: 20,
+    paddingHorizontal: SPACING.LG,
+    paddingBottom: SPACING.LG,
   },
-  headerTitle: {
-    fontSize: 28,
+  screenTitle: {
+    fontSize: 32,
     fontWeight: '700',
-    color: '#333',
+    color: COLORS.DEEP_CHARCOAL,
   },
-  listContainer: {
-    padding: 15,
+
+  // List
+  listContent: {
+    paddingHorizontal: SPACING.LG,
+    paddingBottom: SPACING.LG,
+    flexGrow: 1,
   },
-  messageCard: {
+  separator: {
+    height: SPACING.SM,
+  },
+
+  // Conversation Card
+  conversationCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    backgroundColor: COLORS.PURE_WHITE,
+    padding: SPACING.MD,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.LIGHT_GRAY,
   },
   avatar: {
-    width: 55,
-    height: 55,
+    width: 56,
+    height: 56,
     borderRadius: 28,
-    backgroundColor: '#E8F1FF',
-    justifyContent: 'center',
-    alignItems: 'center',
+    marginRight: SPACING.MD,
   },
-  avatarUnread: {
-    backgroundColor: '#006AFF',
-  },
-  avatarText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#006AFF',
-  },
-  messageContent: {
+  conversationContent: {
     flex: 1,
-    marginLeft: 15,
   },
-  messageHeader: {
+  conversationHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 4,
   },
-  messageName: {
-    fontSize: 16,
+  name: {
+    fontSize: 17,
     fontWeight: '500',
-    color: '#333',
+    color: COLORS.DEEP_CHARCOAL,
   },
-  messageTime: {
-    fontSize: 13,
-    color: '#999',
-  },
-  messageText: {
-    fontSize: 14,
-    color: '#666',
-    lineHeight: 20,
-  },
-  unreadText: {
+  nameUnread: {
     fontWeight: '600',
-    color: '#333',
+  },
+  time: {
+    fontSize: 13,
+    color: COLORS.SOFT_TAUPE,
+  },
+  lastMessage: {
+    fontSize: 15,
+    color: COLORS.SOFT_TAUPE,
+    lineHeight: 20,
   },
   unreadDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#006AFF',
-    marginLeft: 10,
+    backgroundColor: COLORS.CHAMPAGNE_GOLD,
+    marginLeft: SPACING.SM,
   },
+
+  // Empty State
   emptyContainer: {
     flex: 1,
-    justifyContent: 'center',
     alignItems: 'center',
-    padding: 40,
-    backgroundColor: '#fff',
-  },
-  emptyIcon: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: '#f5f5f5',
     justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 20,
+    paddingTop: 80,
   },
   emptyTitle: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 10,
+    color: COLORS.DEEP_CHARCOAL,
+    marginTop: SPACING.MD,
   },
   emptySubtitle: {
-    fontSize: 15,
-    color: '#666',
-    textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: 30,
-  },
-  browseButton: {
-    backgroundColor: '#006AFF',
-    paddingHorizontal: 30,
-    paddingVertical: 14,
-    borderRadius: 12,
-  },
-  browseButtonText: {
-    color: '#fff',
     fontSize: 16,
-    fontWeight: '600',
+    color: COLORS.SOFT_TAUPE,
+    marginTop: SPACING.XS,
   },
 });

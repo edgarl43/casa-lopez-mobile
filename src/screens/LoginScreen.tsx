@@ -2,274 +2,317 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   TextInput,
   TouchableOpacity,
+  StyleSheet,
+  SafeAreaView,
+  StatusBar,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { COLORS, SPACING } from '../constants/colors';
 
-export default function LoginScreen({ navigation }: any) {
+// ═══════════════════════════════════════════════════════════════════════
+// MAIN COMPONENT
+// ═══════════════════════════════════════════════════════════════════════
+
+export default function LoginScreen() {
+  const navigation = useNavigation<any>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = () => {
-    // Skip auth for now, go to main app
-    navigation.replace('MainTabs');
-  };
-
-  const handleSkip = () => {
-    navigation.replace('MainTabs');
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'MainTabs' }],
+    });
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.WARM_CREAM} />
+      
+      <KeyboardAvoidingView
+        style={styles.keyboardView}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        {/* Skip Button */}
-        <TouchableOpacity style={styles.skipButton} onPress={handleSkip}>
-          <Text style={styles.skipText}>Skip</Text>
-        </TouchableOpacity>
-
-        {/* Logo */}
-        <View style={styles.logoContainer}>
-          <View style={styles.logoIcon}>
-            <Ionicons name="home" size={40} color="#006AFF" />
-          </View>
-          <Text style={styles.logoText}>Casa Lopez</Text>
-          <Text style={styles.tagline}>Find your dream home</Text>
-        </View>
-
-        {/* Form */}
-        <View style={styles.form}>
-          <Text style={styles.welcomeText}>Welcome back</Text>
-          <Text style={styles.subtitleText}>Sign in to continue</Text>
-
-          <View style={styles.inputContainer}>
-            <Ionicons name="mail-outline" size={20} color="#666" style={styles.inputIcon} />
-            <TextInput
-              style={styles.input}
-              placeholder="Email address"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              placeholderTextColor="#999"
-            />
+        <ScrollView 
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* ═══════════════════════════════════════════════════════════════ */}
+          {/* HEADER / LOGO */}
+          {/* ═══════════════════════════════════════════════════════════════ */}
+          <View style={styles.header}>
+            <View style={styles.logoContainer}>
+              <Ionicons name="home" size={48} color={COLORS.CHAMPAGNE_GOLD} />
+            </View>
+            <Text style={styles.wordmark}>Casa Lopez</Text>
+            <View style={styles.underline} />
+            <Text style={styles.tagline}>Find your dream home</Text>
           </View>
 
-          <View style={styles.inputContainer}>
-            <Ionicons name="lock-closed-outline" size={20} color="#666" style={styles.inputIcon} />
-            <TextInput
-              style={styles.input}
-              placeholder="Password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry={!showPassword}
-              placeholderTextColor="#999"
-            />
-            <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-              <Ionicons
-                name={showPassword ? 'eye-outline' : 'eye-off-outline'}
-                size={20}
-                color="#666"
-              />
+          {/* ═══════════════════════════════════════════════════════════════ */}
+          {/* FORM */}
+          {/* ═══════════════════════════════════════════════════════════════ */}
+          <View style={styles.form}>
+            <Text style={styles.formTitle}>Welcome back</Text>
+            <Text style={styles.formSubtitle}>Sign in to continue</Text>
+
+            {/* Email Input */}
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Email</Text>
+              <View style={styles.inputWrapper}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter your email"
+                  placeholderTextColor={COLORS.MEDIUM_GRAY}
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+              </View>
+            </View>
+
+            {/* Password Input */}
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Password</Text>
+              <View style={styles.inputWrapper}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter your password"
+                  placeholderTextColor={COLORS.MEDIUM_GRAY}
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry={!showPassword}
+                />
+                <TouchableOpacity
+                  onPress={() => setShowPassword(!showPassword)}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                  <Ionicons
+                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                    size={20}
+                    color={COLORS.MEDIUM_GRAY}
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Forgot Password */}
+            <TouchableOpacity style={styles.forgotPassword}>
+              <Text style={styles.forgotPasswordText}>Forgot password?</Text>
+            </TouchableOpacity>
+
+            {/* Sign In Button */}
+            <TouchableOpacity style={styles.primaryButton} onPress={handleLogin}>
+              <Text style={styles.primaryButtonText}>Sign In</Text>
+            </TouchableOpacity>
+
+            {/* Divider */}
+            <View style={styles.divider}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>or continue with</Text>
+              <View style={styles.dividerLine} />
+            </View>
+
+            {/* Social Login */}
+            <View style={styles.socialRow}>
+              <TouchableOpacity style={styles.socialButton}>
+                <Ionicons name="logo-google" size={24} color="#DB4437" />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.socialButton}>
+                <Ionicons name="logo-apple" size={24} color={COLORS.DEEP_CHARCOAL} />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.socialButton}>
+                <Ionicons name="logo-facebook" size={24} color="#4267B2" />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* ═══════════════════════════════════════════════════════════════ */}
+          {/* FOOTER */}
+          {/* ═══════════════════════════════════════════════════════════════ */}
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>Don't have an account? </Text>
+            <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+              <Text style={styles.footerLink}>Sign Up</Text>
             </TouchableOpacity>
           </View>
-
-          <TouchableOpacity style={styles.forgotPassword}>
-            <Text style={styles.forgotPasswordText}>Forgot password?</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-            <Text style={styles.loginButtonText}>Sign In</Text>
-          </TouchableOpacity>
-
-          {/* Divider */}
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or continue with</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          {/* Social Login */}
-          <View style={styles.socialButtons}>
-            <TouchableOpacity style={styles.socialButton}>
-              <Ionicons name="logo-google" size={22} color="#DB4437" />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.socialButton}>
-              <Ionicons name="logo-apple" size={22} color="#000" />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.socialButton}>
-              <Ionicons name="logo-facebook" size={22} color="#4267B2" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Sign Up Link */}
-        <View style={styles.signupContainer}>
-          <Text style={styles.signupText}>Don't have an account? </Text>
-          <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-            <Text style={styles.signupLink}>Sign Up</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
+
+// ═══════════════════════════════════════════════════════════════════════
+// STYLES
+// ═══════════════════════════════════════════════════════════════════════
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.WARM_CREAM,
+  },
+  keyboardView: {
+    flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 25,
+    paddingHorizontal: SPACING.LG,
   },
-  skipButton: {
-    alignSelf: 'flex-end',
-    marginTop: 60,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-  },
-  skipText: {
-    fontSize: 16,
-    color: '#006AFF',
-    fontWeight: '500',
+
+  // Header
+  header: {
+    alignItems: 'center',
+    paddingTop: 60,
+    paddingBottom: SPACING.XL,
   },
   logoContainer: {
-    alignItems: 'center',
-    marginTop: 30,
-    marginBottom: 40,
-  },
-  logoIcon: {
     width: 80,
     height: 80,
-    borderRadius: 20,
-    backgroundColor: '#E8F1FF',
-    justifyContent: 'center',
+    borderRadius: 40,
+    backgroundColor: `${COLORS.CHAMPAGNE_GOLD}15`,
     alignItems: 'center',
-    marginBottom: 15,
+    justifyContent: 'center',
+    marginBottom: SPACING.MD,
   },
-  logoText: {
+  wordmark: {
     fontSize: 32,
-    fontWeight: '700',
-    color: '#006AFF',
+    fontWeight: '600',
+    color: COLORS.CHAMPAGNE_GOLD,
+    letterSpacing: 2,
+  },
+  underline: {
+    width: 40,
+    height: 1,
+    backgroundColor: `${COLORS.CHAMPAGNE_GOLD}99`,
+    marginTop: 4,
+    marginBottom: SPACING.SM,
   },
   tagline: {
     fontSize: 16,
-    color: '#666',
-    marginTop: 5,
+    color: COLORS.SOFT_TAUPE,
   },
+
+  // Form
   form: {
     flex: 1,
   },
-  welcomeText: {
-    fontSize: 26,
+  formTitle: {
+    fontSize: 32,
     fontWeight: '700',
-    color: '#333',
-    marginBottom: 8,
+    color: COLORS.DEEP_CHARCOAL,
+    marginBottom: 4,
   },
-  subtitleText: {
+  formSubtitle: {
     fontSize: 16,
-    color: '#666',
-    marginBottom: 30,
+    color: COLORS.SOFT_TAUPE,
+    marginBottom: SPACING.LG,
   },
   inputContainer: {
+    marginBottom: SPACING.MD,
+  },
+  inputLabel: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: COLORS.MEDIUM_GRAY,
+    marginBottom: SPACING.XS,
+  },
+  inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: COLORS.PURE_WHITE,
+    height: 52,
     borderRadius: 12,
-    paddingHorizontal: 15,
-    marginBottom: 15,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
-  },
-  inputIcon: {
-    marginRight: 10,
+    borderColor: COLORS.LIGHT_GRAY,
+    paddingHorizontal: SPACING.MD,
   },
   input: {
     flex: 1,
-    paddingVertical: 16,
     fontSize: 16,
-    color: '#333',
+    color: COLORS.DEEP_CHARCOAL,
   },
   forgotPassword: {
     alignSelf: 'flex-end',
-    marginBottom: 25,
+    marginBottom: SPACING.LG,
   },
   forgotPasswordText: {
-    fontSize: 14,
-    color: '#006AFF',
+    fontSize: 15,
+    color: COLORS.CHAMPAGNE_GOLD,
     fontWeight: '500',
   },
-  loginButton: {
-    backgroundColor: '#006AFF',
-    paddingVertical: 16,
+  primaryButton: {
+    backgroundColor: COLORS.CHAMPAGNE_GOLD,
+    height: 54,
     borderRadius: 12,
     alignItems: 'center',
-    shadowColor: '#006AFF',
+    justifyContent: 'center',
+    shadowColor: COLORS.CHAMPAGNE_GOLD,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.25,
     shadowRadius: 8,
     elevation: 4,
   },
-  loginButtonText: {
-    color: '#fff',
+  primaryButtonText: {
     fontSize: 17,
     fontWeight: '600',
+    color: COLORS.PURE_WHITE,
   },
+
+  // Divider
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 30,
+    marginVertical: SPACING.LG,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#e0e0e0',
+    backgroundColor: COLORS.LIGHT_GRAY,
   },
   dividerText: {
-    marginHorizontal: 15,
     fontSize: 14,
-    color: '#999',
+    color: COLORS.SOFT_TAUPE,
+    marginHorizontal: SPACING.MD,
   },
-  socialButtons: {
+
+  // Social
+  socialRow: {
     flexDirection: 'row',
     justifyContent: 'center',
+    gap: SPACING.MD,
   },
   socialButton: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: '#f5f5f5',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginHorizontal: 12,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: COLORS.PURE_WHITE,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: COLORS.LIGHT_GRAY,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  signupContainer: {
+
+  // Footer
+  footer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    paddingVertical: 30,
+    paddingVertical: SPACING.LG,
   },
-  signupText: {
-    fontSize: 15,
-    color: '#666',
+  footerText: {
+    fontSize: 16,
+    color: COLORS.DEEP_CHARCOAL,
   },
-  signupLink: {
-    fontSize: 15,
-    color: '#006AFF',
+  footerLink: {
+    fontSize: 16,
+    color: COLORS.CHAMPAGNE_GOLD,
     fontWeight: '600',
   },
 });

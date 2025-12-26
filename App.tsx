@@ -19,20 +19,37 @@ import ProfileScreen from './src/screens/ProfileScreen';
 import ClientDashboardScreen from './src/screens/ClientDashboardScreen';
 import AgentDashboardScreen from './src/screens/AgentDashboardScreen';
 import HomeValuationScreen from './src/screens/HomeValuationScreen';
+import FloatingAIChatButton from './src/components/FloatingAIChatButton';
 
 SplashScreen.preventAutoHideAsync();
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-// Main Tab Navigator
+// ═══════════════════════════════════════════════════════════════════════
+// CASA LOPEZ BRAND COLORS
+// ═══════════════════════════════════════════════════════════════════════
+
+const BRAND = {
+  CHAMPAGNE_GOLD: '#C9A961',
+  DEEP_CHARCOAL: '#1A1A1A',
+  WARM_CREAM: '#FDFBF7',
+  PURE_WHITE: '#FFFFFF',
+  LIGHT_GRAY: '#E8E6E1',
+  MEDIUM_GRAY: '#6B7280',
+};
+
+// ═══════════════════════════════════════════════════════════════════════
+// MAIN TAB NAVIGATOR (Single Navigation Bar)
+// ═══════════════════════════════════════════════════════════════════════
+
 function MainTabs() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarIcon: ({ focused, color, size }) => {
-          let iconName: keyof typeof Ionicons.glyphMap = 'home';
+        tabBarIcon: ({ focused, color }) => {
+          let iconName: keyof typeof Ionicons.glyphMap = 'home-outline';
 
           if (route.name === 'Home') {
             iconName = focused ? 'home' : 'home-outline';
@@ -46,14 +63,38 @@ function MainTabs() {
             iconName = focused ? 'person' : 'person-outline';
           }
 
-          return <Ionicons name={iconName} size={size} color={color} />;
+          return (
+            <View style={{ alignItems: 'center' }}>
+              <Ionicons name={iconName} size={26} color={color} />
+              {focused && (
+                <View
+                  style={{
+                    width: 4,
+                    height: 4,
+                    borderRadius: 2,
+                    backgroundColor: BRAND.CHAMPAGNE_GOLD,
+                    marginTop: 4,
+                  }}
+                />
+              )}
+            </View>
+          );
         },
-        tabBarActiveTintColor: '#006AFF',
-        tabBarInactiveTintColor: '#999',
+        tabBarActiveTintColor: BRAND.CHAMPAGNE_GOLD,
+        tabBarInactiveTintColor: `${BRAND.MEDIUM_GRAY}80`,
+        tabBarShowLabel: false,
         tabBarStyle: {
-          paddingBottom: 5,
-          height: 85,
+          backgroundColor: BRAND.PURE_WHITE,
+          borderTopWidth: 1,
+          borderTopColor: BRAND.LIGHT_GRAY,
+          height: 70,
           paddingTop: 10,
+          paddingBottom: 10,
+          shadowColor: '#000000',
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.03,
+          shadowRadius: 4,
+          elevation: 2,
         },
       })}
     >
@@ -66,7 +107,10 @@ function MainTabs() {
   );
 }
 
-// Main App Navigator
+// ═══════════════════════════════════════════════════════════════════════
+// MAIN APP
+// ═══════════════════════════════════════════════════════════════════════
+
 export default function App() {
   const [fontsLoaded] = useFonts({
     ...Ionicons.font,
@@ -83,7 +127,7 @@ export default function App() {
   }
 
   return (
-    <View style={{ flex: 1 }} onLayout={onLayoutRootView}>
+    <View style={{ flex: 1, backgroundColor: BRAND.WARM_CREAM }} onLayout={onLayoutRootView}>
       <NavigationContainer>
         <Stack.Navigator>
           <Stack.Screen 
@@ -114,15 +158,28 @@ export default function App() {
           <Stack.Screen 
             name="ClientDashboard" 
             component={ClientDashboardScreen}
-            options={{ title: 'My Dashboard' }}
+            options={{ 
+              headerShown: true,
+              title: 'My Dashboard',
+              headerStyle: { backgroundColor: BRAND.WARM_CREAM },
+              headerTintColor: BRAND.DEEP_CHARCOAL,
+            }}
           />
           <Stack.Screen 
             name="AgentDashboard" 
             component={AgentDashboardScreen}
-            options={{ title: 'Agent Dashboard' }}
+            options={{ 
+              headerShown: true,
+              title: 'Agent Dashboard',
+              headerStyle: { backgroundColor: BRAND.WARM_CREAM },
+              headerTintColor: BRAND.DEEP_CHARCOAL,
+            }}
           />
         </Stack.Navigator>
       </NavigationContainer>
+      
+      {/* Floating AI Chat Button - appears on all screens */}
+      <FloatingAIChatButton />
     </View>
   );
 }

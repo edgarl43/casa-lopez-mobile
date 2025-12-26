@@ -1,225 +1,184 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   FlatList,
-  Image,
-  TouchableOpacity,
+  StyleSheet,
+  SafeAreaView,
+  StatusBar,
+  RefreshControl,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { COLORS, SPACING } from '../constants/colors';
+import PropertyCard, { Property } from '../components/PropertyCard';
 
-const SAVED_PROPERTIES = [
-  {
-    id: '1',
-    price: 850000,
-    address: '1234 Ocean View Dr',
-    city: 'Malibu, CA 90265',
-    beds: 4,
-    baths: 3,
-    sqft: 2850,
-    image: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800',
-    savedDate: '2 days ago',
-  },
+// ═══════════════════════════════════════════════════════════════════════
+// MOCK DATA
+// ═══════════════════════════════════════════════════════════════════════
+
+const SAVED_PROPERTIES: Property[] = [
   {
     id: '2',
-    price: 1250000,
-    address: '567 Sunset Blvd',
-    city: 'Beverly Hills, CA 90210',
-    beds: 5,
-    baths: 4,
-    sqft: 4200,
-    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800',
-    savedDate: '1 week ago',
+    images: ['https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200'],
+    price: 8900000,
+    address: '456 Palm Drive',
+    city: 'Bel Air',
+    state: 'California',
+    beds: 7,
+    baths: 9,
+    sqft: 12000,
+    saved: true,
+  },
+  {
+    id: '5',
+    images: ['https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1200'],
+    price: 6800000,
+    address: '555 Wilshire Estate',
+    city: 'Pacific Palisades',
+    state: 'California',
+    beds: 6,
+    baths: 7,
+    sqft: 7200,
+    saved: true,
   },
 ];
 
-export default function SavedPropertiesScreen({ navigation }: any) {
-  const [savedProperties, setSavedProperties] = useState(SAVED_PROPERTIES);
+// ═══════════════════════════════════════════════════════════════════════
+// MAIN COMPONENT
+// ═══════════════════════════════════════════════════════════════════════
 
-  const formatPrice = (price: number) => {
-    return '$' + price.toLocaleString();
-  };
+export default function SavedPropertiesScreen() {
+  const navigation = useNavigation<any>();
+  const [properties, setProperties] = useState<Property[]>(SAVED_PROPERTIES);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const removeProperty = (id: string) => {
-    setSavedProperties(savedProperties.filter((p) => p.id !== id));
-  };
+  const handleRefresh = useCallback(() => {
+    setIsRefreshing(true);
+    setTimeout(() => setIsRefreshing(false), 1000);
+  }, []);
 
-  const renderPropertyCard = ({ item }: any) => (
-    <TouchableOpacity
-      style={styles.propertyCard}
-      onPress={() => navigation.navigate('PropertyDetails', { property: item })}
-    >
-      <Image source={{ uri: item.image }} style={styles.propertyImage} />
-      <View style={styles.propertyInfo}>
-        <View style={styles.priceRow}>
-          <Text style={styles.propertyPrice}>{formatPrice(item.price)}</Text>
-          <TouchableOpacity onPress={() => removeProperty(item.id)}>
-            <Ionicons name="heart" size={24} color="#e74c3c" />
-          </TouchableOpacity>
-        </View>
-        <Text style={styles.propertyDetails}>
-          {item.beds} bd | {item.baths} ba | {item.sqft.toLocaleString()} sqft
-        </Text>
-        <Text style={styles.propertyAddress}>{item.address}</Text>
-        <Text style={styles.propertyCity}>{item.city}</Text>
-        <Text style={styles.savedDate}>Saved {item.savedDate}</Text>
-      </View>
-    </TouchableOpacity>
+  const handleToggleSave = useCallback((propertyId: string) => {
+    setProperties((prev) => prev.filter((p) => p.id !== propertyId));
+  }, []);
+
+  const handlePropertyPress = useCallback((property: Property) => {
+    navigation.navigate('PropertyDetails', { propertyId: property.id });
+  }, [navigation]);
+
+  const renderProperty = useCallback(
+    ({ item }: { item: Property }) => (
+      <PropertyCard
+        property={item}
+        onPress={() => handlePropertyPress(item)}
+        onToggleSave={() => handleToggleSave(item.id)}
+      />
+    ),
+    [handlePropertyPress, handleToggleSave]
   );
 
-  if (savedProperties.length === 0) {
-    return (
-      <View style={styles.emptyContainer}>
-        <View style={styles.emptyIcon}>
-          <Ionicons name="heart-outline" size={64} color="#ccc" />
-        </View>
-        <Text style={styles.emptyTitle}>No saved homes yet</Text>
-        <Text style={styles.emptySubtitle}>
-          Tap the heart icon on any home to save it here
-        </Text>
-        <TouchableOpacity
-          style={styles.browseButton}
-          onPress={() => navigation.navigate('Search')}
-        >
-          <Text style={styles.browseButtonText}>Browse Homes</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
-
-  return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Saved Homes</Text>
-        <Text style={styles.headerCount}>{savedProperties.length} homes</Text>
-      </View>
-
-      <FlatList
-        data={savedProperties}
-        renderItem={renderPropertyCard}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContainer}
-        showsVerticalScrollIndicator={false}
-      />
+  const renderEmpty = () => (
+    <View style={styles.emptyContainer}>
+      <Ionicons name="heart-outline" size={64} color={COLORS.LIGHT_GRAY} />
+      <Text style={styles.emptyTitle}>No saved homes</Text>
+      <Text style={styles.emptySubtitle}>
+        Properties you save will appear here
+      </Text>
     </View>
   );
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.WARM_CREAM} />
+      
+      {/* ═══════════════════════════════════════════════════════════════ */}
+      {/* HEADER */}
+      {/* ═══════════════════════════════════════════════════════════════ */}
+      <View style={styles.header}>
+        <Text style={styles.screenTitle}>Saved Homes</Text>
+        <Text style={styles.subtitle}>{properties.length} homes</Text>
+      </View>
+
+      {/* ═══════════════════════════════════════════════════════════════ */}
+      {/* PROPERTY LIST */}
+      {/* ═══════════════════════════════════════════════════════════════ */}
+      <FlatList
+        data={properties}
+        renderItem={renderProperty}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={handleRefresh}
+            tintColor={COLORS.CHAMPAGNE_GOLD}
+            colors={[COLORS.CHAMPAGNE_GOLD]}
+          />
+        }
+        ListEmptyComponent={renderEmpty}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+      />
+
+      {/* NO TAB BAR - Handled by App.tsx navigation */}
+    </SafeAreaView>
+  );
 }
+
+// ═══════════════════════════════════════════════════════════════════════
+// STYLES
+// ═══════════════════════════════════════════════════════════════════════
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.WARM_CREAM,
   },
+
+  // Header
   header: {
-    paddingTop: 60,
-    paddingHorizontal: 20,
-    paddingBottom: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    paddingTop: 20,
+    paddingHorizontal: SPACING.LG,
+    paddingBottom: SPACING.LG,
   },
-  headerTitle: {
-    fontSize: 28,
+  screenTitle: {
+    fontSize: 32,
     fontWeight: '700',
-    color: '#333',
+    color: COLORS.DEEP_CHARCOAL,
   },
-  headerCount: {
-    fontSize: 14,
-    color: '#666',
+  subtitle: {
+    fontSize: 16,
+    color: COLORS.SOFT_TAUPE,
     marginTop: 4,
   },
-  listContainer: {
-    padding: 15,
+
+  // List
+  listContent: {
+    paddingHorizontal: SPACING.LG,
+    paddingBottom: SPACING.LG,
+    flexGrow: 1,
   },
-  propertyCard: {
-    flexDirection: 'row',
-    marginBottom: 15,
-    borderRadius: 12,
-    backgroundColor: '#fff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
-    overflow: 'hidden',
+  separator: {
+    height: SPACING.LG,
   },
-  propertyImage: {
-    width: 130,
-    height: 130,
-  },
-  propertyInfo: {
-    flex: 1,
-    padding: 12,
-  },
-  priceRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  propertyPrice: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#333',
-  },
-  propertyDetails: {
-    fontSize: 13,
-    color: '#666',
-    marginTop: 4,
-  },
-  propertyAddress: {
-    fontSize: 14,
-    color: '#333',
-    marginTop: 8,
-    fontWeight: '500',
-  },
-  propertyCity: {
-    fontSize: 13,
-    color: '#666',
-    marginTop: 2,
-  },
-  savedDate: {
-    fontSize: 12,
-    color: '#999',
-    marginTop: 6,
-  },
+
+  // Empty State
   emptyContainer: {
     flex: 1,
-    justifyContent: 'center',
     alignItems: 'center',
-    padding: 40,
-    backgroundColor: '#fff',
-  },
-  emptyIcon: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: '#f5f5f5',
     justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 20,
+    paddingTop: 80,
   },
   emptyTitle: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 10,
+    color: COLORS.DEEP_CHARCOAL,
+    marginTop: SPACING.MD,
   },
   emptySubtitle: {
-    fontSize: 15,
-    color: '#666',
-    textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: 30,
-  },
-  browseButton: {
-    backgroundColor: '#006AFF',
-    paddingHorizontal: 30,
-    paddingVertical: 14,
-    borderRadius: 12,
-  },
-  browseButtonText: {
-    color: '#fff',
     fontSize: 16,
-    fontWeight: '600',
+    color: COLORS.SOFT_TAUPE,
+    marginTop: SPACING.XS,
+    textAlign: 'center',
   },
 });
